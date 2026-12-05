@@ -99,6 +99,10 @@
           now has a matching "RESTCONF JSON Example".</li>
           <li>Added a "Protocols Mappings" section.</li>
           <li>Removed the "anyxml" statement.  Imports alias "anyxml" to "anydata".</li>
+          <li>Corrected four places in the ABNF grammar (<xref target="grammar"/>) where a
+          module could be read in more than one way: the separator after a leaf-list's type,
+          the body of an extension statement and a module or submodule inside it, a type
+          body holding only a length, and an empty type body.  The same modules are accepted.</li>
         </ol>
       </section>
     </section>
@@ -10981,6 +10985,27 @@ submodule-stmt      = optsep submodule-keyword sep identifier-arg-str
                           body-stmts
                       "}" optsep
 
+;; a module or submodule written inside an extension statement
+nested-module-stmt  = module-keyword sep identifier-arg-str
+                      optsep
+                      "{" stmtsep
+                          module-header-stmts
+                          linkage-stmts
+                          meta-stmts
+                          revision-stmts
+                          body-stmts
+                      "}" stmtsep
+
+nested-submodule-stmt = submodule-keyword sep identifier-arg-str
+                      optsep
+                      "{" stmtsep
+                          submodule-header-stmts
+                          linkage-stmts
+                          meta-stmts
+                          revision-stmts
+                          body-stmts
+                      "}" stmtsep
+
 module-header-stmts = ;; these stmts can appear in any order
                       yang-version-stmt
                       namespace-stmt
@@ -11172,10 +11197,9 @@ type-body-stmts     = numerical-restrictions /
                       identityref-specification /
                       instance-identifier-specification /
                       bits-specification /
-                      union-specification /
-                      binary-specification
+                      union-specification
 
-numerical-restrictions = [range-stmt]
+numerical-restrictions = range-stmt
 
 range-stmt          = range-keyword sep range-arg-str optsep
                       (";" /
@@ -11202,8 +11226,8 @@ fraction-digits-arg = ("1" ["0" / "1" / "2" / "3" / "4" /
                       / "2" / "3" / "4" / "5" / "6" / "7" / "8" / "9"
 
 string-restrictions = ;; these stmts can appear in any order
-                      [length-stmt]
-                      *pattern-stmt
+                      (length-stmt *pattern-stmt) /
+                      1*pattern-stmt
 
 length-stmt         = length-keyword sep length-arg-str optsep
                       (";" /
@@ -11265,14 +11289,12 @@ require-instance-arg = true-keyword / false-keyword
 
 
 instance-identifier-specification =
-                      [require-instance-stmt]
+                      require-instance-stmt
 
 identityref-specification =
                       1*base-stmt
 
 union-specification = 1*type-stmt
-
-binary-specification = [length-stmt]
 
 bits-specification  = 1*bit-stmt
 
@@ -11418,7 +11440,7 @@ leaf-list-stmt      = leaf-list-keyword sep identifier-arg-str optsep
                           ;; these stmts can appear in any order
                           [when-stmt]
                           *if-feature-stmt
-                          type-stmt stmtsep
+                          type-stmt
                           [units-stmt]
                           *must-stmt
                           *default-stmt
@@ -11719,9 +11741,9 @@ replace-keyword-str = < a string that matches the rule >
 ;; represents the usage of an extension
 unknown-statement   = prefix ":" identifier [sep string] optsep
                       (";" /
-                       "{" optsep
-                           *((yang-stmt / unknown-statement) optsep)
-                        "}") stmtsep
+                       "{" stmtsep
+                           *yang-stmt
+                       "}")
 
 yang-stmt           = action-stmt /
                       anydata-stmt /
@@ -11763,9 +11785,10 @@ yang-stmt           = action-stmt /
                       max-elements-stmt /
                       min-elements-stmt /
                       modifier-stmt /
-                      module-stmt /
                       must-stmt /
                       namespace-stmt /
+                      nested-module-stmt /
+                      nested-submodule-stmt /
                       notification-stmt /
                       ordered-by-stmt /
                       organization-stmt /
@@ -11783,7 +11806,6 @@ yang-stmt           = action-stmt /
                       revision-stmt /
                       rpc-stmt /
                       status-stmt /
-                      submodule-stmt /
                       typedef-stmt /
                       type-stmt /
                       unique-stmt /

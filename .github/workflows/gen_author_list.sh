@@ -82,4 +82,5 @@ main "$@"
 
 #### AUTHOR INFO (used by *this* script) ####
 #kwatsen: "Kent Watsen" "Watsen Networks" "kent+ietf@watsen.net"
+#lamestllama: "Eric Parsonage" "University of Adelaide" "eric.parsonage@adelaide.edu.au"
 

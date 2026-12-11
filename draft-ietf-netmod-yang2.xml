@@ -10959,8 +10959,7 @@ comments.
 This grammar assumes that the scanner replaces YANG comments with a
 single space character.
       </t>
-      <t>&lt;CODE BEGINS&gt; file "yang.abnf"</t>
-      <artwork><![CDATA[
+      <sourcecode type="abnf" name="yang.abnf" markers="true"><![CDATA[
 module-stmt         = optsep module-keyword sep identifier-arg-str
                       optsep
                       "{" stmtsep
@@ -12099,8 +12098,7 @@ SP                  = %x20
 
 WSP                 = SP / HTAB
                       ; whitespace
-            ]]></artwork>
-      <t>&lt;CODE ENDS&gt;</t>
+            ]]></sourcecode>
     </section>
     <section anchor="yang-errors">
       <name>NETCONF Error Responses for YANG-Related Errors</name>
